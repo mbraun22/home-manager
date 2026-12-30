@@ -1,0 +1,20 @@
+name: Freemail email preset check
+on:
+  push:
+    branches:
+      - ci-freemail-email-20261230
+permissions:
+  contents: read
+jobs:
+  preset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Format check
+        run: nix fmt -- --ci modules/accounts/email.nix tests/modules/programs/mbsync/default.nix tests/modules/programs/mbsync/freemail.nix
+      - name: Test mbsync configurations
+        run: nix run .#tests -- mbsync
+      - name: Build option documentation
+        run: nix build .#docs-jsonModuleMaintainers
